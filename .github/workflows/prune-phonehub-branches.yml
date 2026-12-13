@@ -1,0 +1,80 @@
+name: Prune old PhoneHub publishing branches
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - pages-assets.json
+      - .github/workflows/prune-phonehub-branches.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: phonehub-branch-pruning
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    if: github.repository == 'popowk/phonehub-downloads' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify retained download assets
+        run: npm run build
+      - name: Delete obsolete publishing branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+          def version(value):
+              if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", value):
+                  raise SystemExit("Unexpected release version: " + value)
+              return tuple(map(int, value.split(".")))
+
+          with open("pages-assets.json") as f:
+              current = version(json.load(f)["version"])
+          with open("pages-previous.json") as f:
+              previous = version(json.load(f)["version"])
+          if previous >= current:
+              raise SystemExit("Invalid retained version order; no branches deleted.")
+
+          refs = dict(line.split()[::-1] for line in git("ls-remote", "--heads", "origin").splitlines())
+          if refs.get("refs/heads/main") != git("rev-parse", "HEAD"):
+              raise SystemExit("main changed during validation; no branches deleted.")
+
+          pages = json.loads(subprocess.check_output([
+              "gh", "api", "--paginate", "--slurp",
+              "repos/" + os.environ["GITHUB_REPOSITORY"] + "/pulls?state=open&per_page=100"
+          ], text=True))
+          open_pr_refs = {pr["head"]["ref"] for page in pages for pr in page
+                          if (pr["head"].get("repo") or {}).get("full_name") == os.environ["GITHUB_REPOSITORY"]}
+          candidates = []
+          for ref, sha in sorted(refs.items()):
+              match = re.fullmatch(r"refs/heads/phonehub-(?:publish|ready)-([0-9]+\.[0-9]+\.[0-9]+)", ref)
+              if match and version(match.group(1)) < previous and ref.removeprefix("refs/heads/") not in open_pr_refs:
+                  candidates.append((ref, sha))
+
+          if candidates:
+              # Atomic deletion with leases: never delete a branch that moved after inspection.
+              subprocess.run(["git", "push", "--atomic",
+                              *["--force-with-lease=" + ref + ":" + sha for ref, sha in candidates],
+                              "origin", *[":" + ref for ref, _ in candidates]], check=True)
+          print("Deleted obsolete branches:", len(candidates))
+          print("Retained versions:", current, previous)
+          PY
