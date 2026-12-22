@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.17.106",
+  "version": "0.17.107",
   "files": [
     {
       "path": "phonehub/components/agent-b511d3e815e78f2b702fdf9ddbdf6564385062ff3ed02a725f956027285e9af6.zip",
@@ -28,9 +28,14 @@
       "sha256": "2eb2c7637061b458ccafd7e785e785593a8bf71cf8cd527ba62065b41dff0bc1"
     },
     {
-      "path": "phonehub/components/runtime-5fbe3f911e937b12f195f448dbcd94102d79098daa654cb9ae4f22fe2aa2fa5a.zip",
-      "size": 10024369,
-      "sha256": "5fbe3f911e937b12f195f448dbcd94102d79098daa654cb9ae4f22fe2aa2fa5a"
+      "path": "phonehub/components/runtime-d9e5b4c110b9d42abc882a1da8f308eae8ca1a401470c78d452367c5701d9e34.zip",
+      "size": 10024566,
+      "sha256": "d9e5b4c110b9d42abc882a1da8f308eae8ca1a401470c78d452367c5701d9e34"
+    },
+    {
+      "path": "phonehub/components/updater-engine-3cfaf889268886ab611b07e0b2fe11c43523c0208857ec4a289b2a9ce1d25f0b.zip",
+      "size": 3366446,
+      "sha256": "3cfaf889268886ab611b07e0b2fe11c43523c0208857ec4a289b2a9ce1d25f0b"
     },
     {
       "path": "phonehub/components/updater-engine-8e2288e596abe6db1eb0cc444569d116d2098869ad64bc5f8fb44e4ea0435896.zip",
@@ -38,14 +43,9 @@
       "sha256": "8e2288e596abe6db1eb0cc444569d116d2098869ad64bc5f8fb44e4ea0435896"
     },
     {
-      "path": "phonehub/components/updater-engine-e5ff4cfd696faa829e0190b19ac283f4f5b779e1fa53860ba028cfd3829b66e8.zip",
-      "size": 3365811,
-      "sha256": "e5ff4cfd696faa829e0190b19ac283f4f5b779e1fa53860ba028cfd3829b66e8"
-    },
-    {
-      "path": "phonehub/components/workbench-6b3fc05d5c93c26b01aee4bc0293dd3894617cd947c8754a3f06ae954448b753.zip",
-      "size": 463043,
-      "sha256": "6b3fc05d5c93c26b01aee4bc0293dd3894617cd947c8754a3f06ae954448b753"
+      "path": "phonehub/components/workbench-706d44d83ecdb819ae8e594024e1664dc69ca5d986e249b473e581c680c48332.zip",
+      "size": 467684,
+      "sha256": "706d44d83ecdb819ae8e594024e1664dc69ca5d986e249b473e581c680c48332"
     },
     {
       "path": "phonehub/PhoneHub.exe",
