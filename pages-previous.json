@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.17.110",
+  "version": "0.17.111",
   "files": [
     {
       "path": "phonehub/components/agent-b511d3e815e78f2b702fdf9ddbdf6564385062ff3ed02a725f956027285e9af6.zip",
@@ -43,9 +43,9 @@
       "sha256": "8e2288e596abe6db1eb0cc444569d116d2098869ad64bc5f8fb44e4ea0435896"
     },
     {
-      "path": "phonehub/components/workbench-f85dc48ec0bcaf56af8cb8e1b50e2d37126b49f88699f42bbff667d3cbe630dc.zip",
+      "path": "phonehub/components/workbench-50461aff87a86fa6f6f0312d26aec736ca294cfeb4331579a942f43f891f76e1.zip",
       "size": 468349,
-      "sha256": "f85dc48ec0bcaf56af8cb8e1b50e2d37126b49f88699f42bbff667d3cbe630dc"
+      "sha256": "50461aff87a86fa6f6f0312d26aec736ca294cfeb4331579a942f43f891f76e1"
     },
     {
       "path": "phonehub/PhoneHub.exe",
