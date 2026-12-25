@@ -1,0 +1,28 @@
+name: Retain current PhoneHub downloads
+on:
+  schedule:
+    - cron: '23 20 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['public/phonehub/latest.json','pages-assets.json']
+permissions:
+  contents: write
+concurrency: down-retention
+jobs:
+  clean:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: npm run retain && npm run build
+      - run: node scripts/clean-assets.mjs --apply
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          git add -u -- public/phonehub
+          if git ls-files --error-unmatch pages-previous.json >/dev/null 2>&1; then git add -u -- pages-previous.json; fi
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Remove superseded PhoneHub downloads'
+          git push origin HEAD:main

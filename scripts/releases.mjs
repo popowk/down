@@ -1,6 +1,5 @@
-import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash, verify } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const launcher = 'phonehub/PhoneHub.exe';
@@ -26,54 +25,35 @@ function parseRelease(data) {
   return release;
 }
 
-function git(root, args) {
-  return execFileSync('git', args, { cwd: root, maxBuffer: fileLimit + 1024 });
-}
-
-function previousFromGit(root, version) {
-  if (!existsSync(join(root, '.git'))) return null;
-  const revisions = git(root, ['log', '--first-parent', '--diff-filter=AM', '--format=%H', '--', 'pages-assets.json']).toString().trim();
-  for (const revision of revisions.split(/\r?\n/).filter(Boolean)) {
-    const release = parseRelease(git(root, ['show', revision + ':pages-assets.json']));
-    if (release.version !== version) return { release, revision };
-  }
-  return null;
-}
 
 export function selectReleases(root) {
-  const current = parseRelease(readFileSync(join(root, 'pages-assets.json')));
-  const savedPath = join(root, 'pages-previous.json');
-  const saved = existsSync(savedPath) ? parseRelease(readFileSync(savedPath)) : null;
-  const history = previousFromGit(root, current.version);
-  const previous = history?.release ?? (saved?.version !== current.version ? saved : null);
-  const files = new Map(current.files.map((file) => [file.path, file]));
-  for (const file of previous?.files ?? []) {
-    const path = file.path === launcher ? `phonehub/versions/${previous.version}/PhoneHub.exe` : file.path;
-    const shared = files.get(path);
-    if (shared) {
-      if (shared.size !== file.size || shared.sha256 !== file.sha256) {
-        throw new Error('Retained releases disagree on a shared file: ' + path);
-      }
-    } else {
-      files.set(path, { ...file, path, original: file.path, revision: history?.revision });
-    }
+  const current = parseRelease(readFileSync(join(root,'pages-assets.json')));
+  const envelope = JSON.parse(readFileSync(join(root,'public/phonehub/latest.json')));
+  const body = Buffer.from(envelope.manifest,'base64');
+  const key = Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),Buffer.from('Su3zkY8m4VJjPs2sSwVSCvSU6WOzyHbLnVW4Y3Bk8bk=','base64')]);
+  if (!verify(null,body,{key,format:'der',type:'spki'},Buffer.from(envelope.signature,'base64'))) throw Error('Catalog signature mismatch');
+  const catalog = JSON.parse(body);
+  if (current.version !== catalog.main_version || !catalog.required.every(id=>catalog.components.some(c=>c.id===id))) throw Error('Incomplete catalog');
+  // Extra entries in pages-assets may be a pending engine or the embedded bootstrap seed.
+  const files = new Map(current.files.map(file=>[file.path,file]));
+  for (const c of catalog.components) {
+    if(c.id==="tools") continue;
+    const base = 'phonehub/components/'+c.id+'-'+c.sha256;
+    const entry = files.get(base+'.zip');
+    if (entry && entry.sha256===c.sha256 && entry.size===c.size) continue;
+    if (!files.has(base+'/parts.json')) throw Error('Missing component: '+c.id);
+    const parts = [...files.values()].filter(f=>f.path.startsWith(base+'/part-')).sort((a,b)=>a.path.localeCompare(b.path));
+    const hash = createHash('sha256');
+    let size = 0;
+    for (const p of parts) { hash.update(readAsset(root,p)); size+=p.size; }
+    if (hash.digest('hex')!==c.sha256 || size!==c.size) throw Error('Invalid parts');
   }
-  return { current, previous, files };
+  return {current,files,catalog};
 }
 
-function matches(file, data) {
-  return data.length === file.size && createHash('sha256').update(data).digest('hex') === file.sha256;
-}
-
-export function readAsset(root, file) {
-  const path = join(root, 'public', file.path);
-  if (existsSync(path)) {
-    const data = readFileSync(path);
-    if (matches(file, data)) return data;
-  }
-  if (file.revision) {
-    const data = git(root, ['show', file.revision + ':public/' + file.original]);
-    if (matches(file, data)) return data;
-  }
-  throw new Error('Pages file does not match its release manifest: ' + file.path);
+export function readAsset(root,file) {
+  const data = readFileSync(join(root,'public',file.path));
+  if (data.length!==file.size || createHash('sha256').update(data).digest('hex')!==file.sha256)
+    throw Error('Asset mismatch: '+file.path);
+  return data;
 }

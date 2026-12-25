@@ -1,23 +1,14 @@
-import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readAsset, selectReleases } from './releases.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const source = join(root, 'public');
-const { current, previous, files } = selectReleases(root);
+const { current, files } = selectReleases(root);
 
 for (const file of files.values()) readAsset(root, file);
-for (const file of files.values()) {
-  if (!file.original) continue;
-  const target = join(source, file.path);
-  mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, readAsset(root, file));
-}
-if (previous) {
-  writeFileSync(join(root, 'pages-previous.json'), JSON.stringify(previous, null, 2) + '\n');
-}
-
+rmSync(join(root, 'pages-previous.json'), {force:true});
 let removed = 0;
 for (const directory of ['components', 'versions']) {
   const path = join(source, 'phonehub', directory);
@@ -30,5 +21,5 @@ for (const directory of ['components', 'versions']) {
     removed++;
   }
 }
-const versions = [current.version, previous?.version].filter(Boolean).join(', ');
+const versions = [current.version].filter(Boolean).join(', ');
 console.log(`Retained PhoneHub ${versions}; removed ${removed} obsolete assets.`);

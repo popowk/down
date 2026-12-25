@@ -9,7 +9,7 @@ const output = join(root, 'dist');
 const componentRoot = join(source, 'phonehub', 'components');
 const archiveRoot = join(source, 'phonehub', 'versions');
 const packageLimit = 1_024_000_000;
-const { current, previous, files } = selectReleases(root);
+const { current, files } = selectReleases(root);
 
 if (dirname(output) !== root) throw new Error('Invalid Pages output directory.');
 rmSync(output, { recursive: true, force: true });
@@ -33,5 +33,5 @@ for (const entry of readdirSync(output, { recursive: true, withFileTypes: true }
   bytes += size;
 }
 if (count > 2_000 || bytes > packageLimit) throw new Error('ESA Pages package limit exceeded.');
-const versions = [current.version, previous?.version].filter(Boolean).join(', ');
+const versions = [current.version].filter(Boolean).join(', ');
 console.log(`Staged PhoneHub ${versions}: ${count} files, ${bytes} bytes.`);
