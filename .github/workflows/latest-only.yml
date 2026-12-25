@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/latest-only.yml','public/phonehub/latest.json','pages-assets.json']
+    paths: ['.github/workflows/latest-only.yml','public/phonehub/latest.json','pages-assets.json','scripts/clean-assets.mjs','scripts/retire-staging.sh']
 permissions:
   contents: write
 concurrency: down-retention
@@ -17,7 +17,13 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: npm run retain && npm run build
-      - run: node scripts/clean-assets.mjs --apply
+      - name: Wait for ESA and reconcile immutable components
+        run: |
+          for attempt in {1..8}; do
+            if node scripts/clean-assets.mjs --apply; then exit 0; fi
+            sleep 20
+          done
+          exit 1
         env:
           GH_TOKEN: ${{ github.token }}
       - run: bash scripts/retire-staging.sh
