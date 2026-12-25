@@ -27,7 +27,11 @@ function parseRelease(data) {
 
 
 export function selectReleases(root) {
-  const current = parseRelease(readFileSync(join(root,'pages-assets.json')));
+  const input = JSON.parse(readFileSync(join(root,'pages-assets.json')));
+  const sealed = JSON.parse(readFileSync(join(root,'sealed-assets.json')));
+  if(!Array.isArray(sealed)||sealed.some(f=>!/^phonehub\/sealed\/[a-f0-9]{64}\.bin$/.test(f.path))) throw Error('Invalid sealed asset');
+  input.files = [...input.files.filter(f=>!f.path.startsWith('phonehub/sealed/')), ...sealed];
+  const current = parseRelease(JSON.stringify(input));
   const envelope = JSON.parse(readFileSync(join(root,'public/phonehub/latest.json')));
   const body = Buffer.from(envelope.manifest,'base64');
   const key = Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),Buffer.from('Su3zkY8m4VJjPs2sSwVSCvSU6WOzyHbLnVW4Y3Bk8bk=','base64')]);

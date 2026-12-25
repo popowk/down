@@ -1,0 +1,25 @@
+name: Sync authorized PhoneHub mirror
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sealed-core.yml','scripts/sync-sealed.mjs','public/phonehub/latest.json','pages-assets.json']
+permissions:
+  contents: write
+concurrency: sealed-core-sync
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main' && github.repository == 'popowk/down'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: node scripts/sync-sealed.mjs
+      - run: |
+          git add -- sealed-assets.json public/phonehub/sealed
+          git diff --cached --quiet && exit 0
+          npm run build
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Synchronize signed encrypted core mirror'
+          git push origin HEAD:main

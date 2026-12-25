@@ -51,11 +51,6 @@
       "path": "phonehub/PhoneHub.exe",
       "size": 111616,
       "sha256": "97300f1e9a5bceb60450f354818bf77e30ba36744b2139dbf0093295abf5539b"
-    },
-    {
-      "path": "phonehub/sealed/f8588a6fa6f800f01325b1972b9302da60bca6e7ea9fcd92c7cf250fe9cdea01.bin",
-      "size": 1148347,
-      "sha256": "a2a2839a291b5673effd617e180dcd89b1a37ab4fc384c1b3a1055b4d79eb9df"
     }
   ]
 }
