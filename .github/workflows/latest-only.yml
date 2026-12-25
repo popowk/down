@@ -20,6 +20,7 @@ jobs:
       - run: node scripts/clean-assets.mjs --apply
         env:
           GH_TOKEN: ${{ github.token }}
+      - run: bash scripts/retire-staging.sh
       - run: |
           git add -u -- public/phonehub
           if git ls-files --error-unmatch pages-previous.json >/dev/null 2>&1; then git add -u -- pages-previous.json; fi
