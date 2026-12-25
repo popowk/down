@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import {verify, createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,mkdirSync,existsSync,renameSync,rmSync} from 'node:fs';
 import {selectReleases} from './releases.mjs';
@@ -7,15 +8,11 @@ const pin=Buffer.from('YlhzwQx22gUvBBKMqD6zDwX4iNtXBdRJblIkV5zG7Gw=','base64');
 const key=Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),pin]);
 const digest=data=>createHash('sha256').update(data).digest('hex');
 async function get(name,max){
-  const r=await fetch(base+name,{redirect:'error',headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(30000)});
-  if(!r.ok)throw Error('Origin unavailable: '+r.status);
-  const chunks=[];let size=0;
-  for await (const chunk of r.body){
-    size+=chunk.length;
-    if(size>max)throw Error('Origin response too large');
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks);
+  const bytes=execFileSync('curl',['-fsS','--proto','=https','--retry','4','--retry-all-errors',
+    '--max-time','45','--connect-timeout','8','--max-filesize',String(max),'-H','Cache-Control: no-cache',base+name],
+    {maxBuffer:max+1024});
+  if(!bytes.length||bytes.length>max)throw Error('Invalid mirror response');
+  return bytes;
 }
 const index=JSON.parse(await get('index.json',8192));
 const data=Buffer.from(index.manifest,'base64');
