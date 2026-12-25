@@ -10,7 +10,7 @@ const { current, files } = selectReleases(root);
 for (const file of files.values()) readAsset(root, file);
 rmSync(join(root, 'pages-previous.json'), {force:true});
 let removed = 0;
-for (const directory of ['components', 'versions']) {
+for (const directory of ['components', 'versions', 'sealed']) {
   const path = join(source, 'phonehub', directory);
   if (!existsSync(path)) continue;
   for (const entry of readdirSync(path, { recursive: true, withFileTypes: true })) {

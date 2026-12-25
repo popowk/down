@@ -13,7 +13,7 @@ function parseRelease(data) {
 
   const paths = new Set();
   for (const file of release.files) {
-    if (typeof file.path !== 'string' || !(file.path === launcher ||
+    if (typeof file.path !== 'string' || !(file.path === launcher || /^phonehub\/sealed\/[0-9a-f]{64}\.bin$/.test(file.path) ||
         /^phonehub\/components\/[a-z0-9-]+(?:\.zip|\/(?:parts\.json|part-\d+\.bin))$/.test(file.path)) ||
         paths.has(file.path) || !Number.isSafeInteger(file.size) || file.size < 1 || file.size > fileLimit ||
         typeof file.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(file.sha256)) {

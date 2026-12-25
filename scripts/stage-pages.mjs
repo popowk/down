@@ -15,7 +15,7 @@ if (dirname(output) !== root) throw new Error('Invalid Pages output directory.')
 rmSync(output, { recursive: true, force: true });
 cpSync(source, output, {
   recursive: true,
-  filter: (path) => path !== componentRoot && path !== archiveRoot && path !== join(source, launcher)
+  filter: (path) => path !== join(source,'phonehub','sealed') && path !== componentRoot && path !== archiveRoot && path !== join(source, launcher)
 });
 for (const file of files.values()) {
   const target = join(output, file.path);
