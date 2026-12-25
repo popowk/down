@@ -51,6 +51,11 @@
       "path": "phonehub/PhoneHub.exe",
       "size": 111616,
       "sha256": "97300f1e9a5bceb60450f354818bf77e30ba36744b2139dbf0093295abf5539b"
+    },
+    {
+      "path": "phonehub/components/updater-engine-9938c060993a0e3be426d293d1ae44e79f258b84f73445afa982f415a14b957b.zip",
+      "size": 3367666,
+      "sha256": "9938c060993a0e3be426d293d1ae44e79f258b84f73445afa982f415a14b957b"
     }
   ]
 }
