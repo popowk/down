@@ -9,7 +9,7 @@ const key=Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),pin]);
 const digest=data=>createHash('sha256').update(data).digest('hex');
 async function get(name,max){
   const bytes=execFileSync('curl',['-fsS','--proto','=https','--retry','4','--retry-all-errors',
-    '--max-time','45','--connect-timeout','8','--max-filesize',String(max),'-H','Cache-Control: no-cache',base+name],
+    '--max-time','45','--connect-timeout','8','--max-filesize',String(max),'-H','Cache-Control: no-cache',base+name+(name==='index.json'?'?t='+Date.now():'')],
     {maxBuffer:max+1024});
   if(!bytes.length||bytes.length>max)throw Error('Invalid mirror response');
   return bytes;
@@ -31,7 +31,8 @@ for(const item of items){
   keep.set(path,{path,size,sha256});
 }
 const active=items.find(x=>x.channel==='beta')||items[0];
-if(current.version!==active.version){ console.log('Waiting for matching public catalog');process.exit(0); }
+if(current.version!==active.version)throw Error('Awaiting matching signed core');
+if(process.argv.includes('--verified')&&!verified)throw Error('Awaiting ESA verification');
 mkdirSync('public/phonehub/sealed',{recursive:true});
 for(const {path,sha256,size} of keep.values()){
   const dest='public/'+path;
