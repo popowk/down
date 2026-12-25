@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['public/phonehub/latest.json','pages-assets.json']
+    paths: ['.github/workflows/latest-only.yml','public/phonehub/latest.json','pages-assets.json']
 permissions:
   contents: write
 concurrency: down-retention
