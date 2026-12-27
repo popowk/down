@@ -1,5 +1,10 @@
 [
   {
+    "path": "phonehub/sealed/c50b05ad82c6d8fc26f738ef4c2efd3cc4fc0d44b1a5306342616e7004dc4fc5.bin",
+    "size": 1433197,
+    "sha256": "60427b333a26282274bff12fa04b6a751265cfafe0eaf5a04ba016a61e23ab1f"
+  },
+  {
     "path": "phonehub/sealed/e639bde286b36905e61da9f013905c143925ed84f19fc39b941dd91036139e09.bin",
     "size": 1423610,
     "sha256": "4b71e46449d029eafd2792ec5b017e3977939f622309c06c28d9daf634732455"
